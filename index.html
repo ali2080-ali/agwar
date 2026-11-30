@@ -1,0 +1,274 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <title>منظومة دفعات العمال</title>
+    <style>
+*{box-sizing:border-box}
+body{margin:0;background:#f3f4f2;color:#1c2321;font-family:Tahoma,"Segoe UI",Arial,sans-serif;font-size:15px}
+header{background:#14453d;color:#fff;padding:14px 16px}
+header input{background:transparent;border:0;border-bottom:1px dashed #8fb5ad;color:#fff;font:bold 20px Tahoma;width:100%;max-width:420px}
+main{max-width:1000px;margin:auto;padding:12px}
+section{background:#fff;border:1px solid #dde1de;border-radius:10px;padding:14px;margin-bottom:12px}
+h2{margin:0 0 10px;font-size:16px;color:#14453d}
+.grid{display:grid;gap:8px;grid-template-columns:repeat(auto-fit,minmax(150px,1fr))}
+label{display:flex;flex-direction:column;gap:3px;font-size:13px;color:#55605d}
+input,select,button{font:inherit;padding:8px;border:1px solid #c5ccc9;border-radius:6px;background:#fff;color:#1c2321;min-width:0}
+button{background:#14453d;color:#fff;border-color:#14453d;cursor:pointer}
+button.alt{background:#fff;color:#14453d}
+button.del{background:#fff;color:#a32d2d;border-color:#e0b4b4;padding:3px 8px}
+.bar{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.cards{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:12px}
+.card{background:#fff;border:1px solid #dde1de;border-radius:10px;padding:10px;text-align:center}
+.card b{display:block;font-size:17px;margin-top:4px}
+.scroll{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th,td{border:1px solid #dde1de;padding:7px;text-align:right;white-space:nowrap}
+th{background:#e8efed}
+tfoot td{font-weight:bold;background:#f6f8f7}
+.note{font-size:13px;color:#6b7471}
+#report{display:none}
+@media print{
+ @page{size:A4;margin:12mm}
+ body{background:#fff;font-size:12px}
+ header,main{display:none}
+ #report{display:block}
+ th,td{white-space:normal;padding:5px}
+ th{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+ tr{break-inside:avoid}
+ .sign{display:flex;justify-content:space-between;margin-top:40px}
+}
+</style>
+  </head>
+  <body>
+    <header>
+      <input id="company" aria-label="اسم الشركة" value="أغوار ليبيا">
+      <div>منظومة سداد دفعات العمال — دينار ليبي</div>
+    </header>
+    <main>
+      <div class="cards">
+        <div class="card">المستحقات<b id="sDue">
+        </b>
+      </div>
+      <div class="card">المدفوع<b id="sPaid">
+      </b>
+    </div>
+    <div class="card">المتبقي<b id="sBal">
+    </b>
+  </div>
+</div>
+<section>
+  <h2>المشاريع</h2>
+  <form id="pForm" class="grid">
+    <label>اسم المشروع<input name="name" required>
+    </label>
+    <button>إضافة المشروع</button>
+  </form>
+  <div class="bar" id="projects">
+  </div>
+</section>
+<section>
+  <h2>إضافة عامل</h2>
+  <form id="wForm" class="grid">
+    <label>الاسم<input name="name" required>
+    </label>
+    <label>المهنة<input name="job">
+    </label>
+    <label>الهاتف<input name="phone" inputmode="tel">
+    </label>
+    <label>المشروع<select name="project" id="wProject">
+    </select>
+  </label>
+  <button>إضافة العامل</button>
+</form>
+</section>
+<section>
+  <h2>تسجيل حركة</h2>
+  <form id="tForm" class="grid">
+    <label>العامل<select name="worker" id="tWorker" required>
+    </select>
+  </label>
+  <label>المشروع<select name="project" id="tProject">
+  </select>
+</label>
+<label>النوع<select name="type">
+  <option value="pay">دفعة مسددة</option>
+  <option value="due">مستحق للعامل (أجرة)</option>
+</select>
+</label>
+<label>المبلغ (د.ل)<input name="amount" type="number" step="0.001" min="0.001" required>
+</label>
+<label>التاريخ<input name="date" type="date" required>
+</label>
+<label>خيار التاريخ<span>
+  <input type="checkbox" id="noDate"> بدون تاريخ</span>
+</label>
+<label>طريقة الدفع<select name="method">
+  <option>نقداً</option>
+  <option>تحويل مصرفي</option>
+  <option>صك</option>
+  <option>—</option>
+</select>
+</label>
+<label>البيان<input name="note">
+</label>
+<button>حفظ الحركة</button>
+</form>
+</section>
+<section>
+  <h2>أرصدة العمال</h2>
+  <div class="scroll" id="balances">
+  </div>
+</section>
+<section>
+  <h2>الحركات والتقرير</h2>
+  <div class="grid">
+    <label>المشروع<select id="fProject">
+    </select>
+  </label>
+  <label>العامل<select id="fWorker">
+  </select>
+</label>
+<label>من تاريخ<input type="date" id="fFrom">
+</label>
+<label>إلى تاريخ<input type="date" id="fTo">
+</label>
+</div>
+<div class="bar">
+  <button id="pdf">تصدير تقرير PDF</button>
+</div>
+<p class="note">في نافذة الطباعة اختر «حفظ بتنسيق PDF».</p>
+<div class="scroll" id="moves">
+</div>
+</section>
+<section>
+  <h2>النسخ الاحتياطي</h2>
+  <p class="note" id="storeNote">البيانات محفوظة في هذا المتصفح فقط. احفظ نسخة احتياطية بشكل دوري.</p>
+  <div class="bar">
+    <button class="alt" id="backup">حفظ نسخة احتياطية</button>
+    <label>استرجاع نسخة<input type="file" id="restore" accept=".json">
+    </label>
+  </div>
+</section>
+</main>
+<div id="report">
+</div>
+<script>
+const KEY='workerPayments.v1';
+const $=id=>document.getElementById(id);
+let db={company:'أغوار ليبيا',projects:[],workers:[],moves:[]};
+function storageFail(){$('storeNote').textContent='تنبيه: المتصفح لا يحفظ البيانات. احفظ نسخة احتياطية قبل إغلاق الصفحة.';$('storeNote').style.color='#a32d2d'}
+try{const s=localStorage.getItem(KEY);if(s)db=JSON.parse(s)}catch(e){storageFail()}
+db.projects=db.projects||[];
+function save(){try{localStorage.setItem(KEY,JSON.stringify(db))}catch(e){storageFail()}}
+// المبالغ تخزن بالدرهم (1 دينار = 1000 درهم) لتجنب أخطاء الكسور
+const money=v=>(v/1000).toLocaleString('en-US',{minimumFractionDigits:3,maximumFractionDigits:3})+' د.ل';
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
+const today=()=>{const d=new Date();return new Date(d-d.getTimezoneOffset()*60000).toISOString().slice(0,10)};
+const worker=id=>db.workers.find(w=>w.id===id)||{name:'—'};
+const project=id=>db.projects.find(p=>p.id===id)||{name:'—'};
+const inProject=m=>!$('fProject').value||m.project===$('fProject').value;
+function totals(list){let due=0,paid=0;for(const m of list)m.type==='due'?due+=m.amount:paid+=m.amount;return{due,paid,bal:due-paid}}
+function filtered(){const w=$('fWorker').value,f=$('fFrom').value,t=$('fTo').value;
+ return db.moves.filter(m=>inProject(m)&&(!w||m.worker===w)&&(!f||m.date>=f)&&(!t||m.date<=t)).sort((a,b)=>a.date.localeCompare(b.date))}
+// الرصيد السابق لبداية الفترة
+function opening(){const w=$('fWorker').value,f=$('fFrom').value;
+ return f?totals(db.moves.filter(m=>inProject(m)&&(!w||m.worker===w)&&m.date<f)).bal:0}
+
+function projectOptions(empty,selected){return `<option value="">${empty}</option>`+db.projects.map(p=>`<option value="${esc(p.id)}"${p.id===selected?' selected':''}>${esc(p.name)}</option>`).join('')}
+
+function balancesTable(workers,actions){
+ if(!workers.length)return '<p class="note">لا يوجد عمال بعد.</p>';
+ const to=actions?'':$('fTo').value;
+ const rows=workers.map(w=>{const t=totals(db.moves.filter(m=>m.worker===w.id&&(actions||inProject(m))&&(!to||m.date<=to)));
+  return `<tr><td>${esc(w.name)}</td><td>${esc(w.job)}</td><td>${actions?`<select data-link="${esc(w.id)}" aria-label="مشروع العامل">${projectOptions('بدون مشروع',w.project)}</select>`:esc(project(w.project).name)}</td><td>${money(t.due)}</td><td>${money(t.paid)}</td><td>${money(t.bal)}</td>${actions?`<td><button class="del" data-dw="${esc(w.id)}">حذف</button></td>`:''}</tr>`}).join('');
+ return `<table><thead><tr><th>العامل</th><th>المهنة</th><th>${actions?'المشروع':'المشروع الحالي'}</th><th>المستحق</th><th>المدفوع</th><th>المتبقي</th>${actions?'<th></th>':''}</tr></thead><tbody>${rows}</tbody></table>`}
+
+function movesTable(list,actions){
+ if(!list.length)return '<p class="note">لا توجد حركات.</p>';
+ const t=totals(list);
+ const showDate=!db.noDate&&list.some(m=>m.date);
+ const rows=list.map(m=>`<tr>${showDate?`<td>${esc(m.date||'—')}</td>`:''}<td>${esc(worker(m.worker).name)}</td><td>${esc(project(m.project).name)}</td><td>${m.type==='due'?'مستحق':'دفعة'}</td><td>${money(m.amount)}</td><td>${esc(m.method)}</td><td>${esc(m.note)}</td>${actions?`<td><button class="del" data-dm="${esc(m.id)}">حذف</button></td>`:''}</tr>`).join('');
+ return `<table><thead><tr>${showDate?'<th>التاريخ</th>':''}<th>العامل</th><th>المشروع</th><th>النوع</th><th>المبلغ</th><th>الطريقة</th><th>البيان</th>${actions?'<th></th>':''}</tr></thead><tbody>${rows}</tbody><tfoot><tr><td colspan="${(actions?7:6)+(showDate?1:0)}">مستحقات الفترة: ${money(t.due)} | مدفوعات الفترة: ${money(t.paid)}</td></tr></tfoot></table>`}
+
+function render(){
+ for(const [i,empty] of [['wProject','بدون مشروع'],['tProject','بدون مشروع'],['fProject','كل المشاريع']]){const v=$(i).value;$(i).innerHTML=projectOptions(empty,v)}
+ $('projects').innerHTML=db.projects.map(p=>`<span>${esc(p.name)} (${db.workers.filter(w=>w.project===p.id).length} عامل) <button class="del" data-dp="${esc(p.id)}">حذف</button></span>`).join('');
+ const a=$('tWorker').value,b=$('fWorker').value;
+ const opts=db.workers.map(w=>`<option value="${esc(w.id)}">${esc(w.name)}</option>`).join('');
+ $('tWorker').innerHTML='<option value="">اختر العامل</option>'+opts;
+ $('fWorker').innerHTML='<option value="">كل العمال</option>'+opts;
+ $('tWorker').value=worker(a).id||'';$('fWorker').value=worker(b).id||'';
+ $('company').value=db.company;
+ const t=totals(db.moves);
+ $('sDue').textContent=money(t.due);$('sPaid').textContent=money(t.paid);$('sBal').textContent=money(t.bal);
+ $('balances').innerHTML=balancesTable(db.workers,true);
+ $('moves').innerHTML=movesTable(filtered(),true);
+}
+
+$('company').onchange=e=>{db.company=e.target.value;save()};
+$('pForm').onsubmit=e=>{e.preventDefault();const name=e.target.elements.name.value.trim();if(!name)return;
+ if(db.projects.some(p=>p.name===name))return alert('المشروع موجود');
+ db.projects.push({id:uid(),name});save();e.target.reset();render()};
+// المشروع الافتراضي للحركة هو مشروع العامل
+$('tWorker').onchange=()=>{$('tProject').value=worker($('tWorker').value).project||''};
+document.addEventListener('change',e=>{const id=e.target.dataset.link;if(!id)return;
+ const w=worker(id),p=e.target.value;w.project=p;
+ const loose=db.moves.filter(m=>m.worker===id&&!m.project);
+ if(p&&loose.length&&confirm('للعامل '+loose.length+' حركة بدون مشروع. ربطها بهذا المشروع أيضاً؟'))loose.forEach(m=>m.project=p);
+ save();if($('tWorker').value===id)$('tProject').value=p;render()});
+$('wForm').onsubmit=e=>{e.preventDefault();const d=Object.fromEntries(new FormData(e.target));
+ d.name=d.name.trim();if(!d.name)return;
+ if(db.workers.some(w=>w.name===d.name)&&!confirm('يوجد عامل بنفس الاسم. إضافة؟'))return;
+ db.workers.push({id:uid(),...d});save();e.target.reset();render()};
+$('tForm').onsubmit=e=>{e.preventDefault();const f=e.target,d=Object.fromEntries(new FormData(f));
+ d.date=d.date||'';d.amount=Math.round(parseFloat(d.amount)*1000);if(!(d.amount>0))return alert('أدخل مبلغاً صحيحاً');
+ if(d.type==='due')d.method='—';
+ else{const bal=totals(db.moves.filter(m=>m.worker===d.worker)).bal;
+  if(d.amount>bal&&!confirm('الدفعة أكبر من المتبقي للعامل ('+money(bal)+'). تسجيلها كسلفة؟'))return}
+ db.moves.push({id:uid(),...d});save();f.amount.value='';f.note.value='';render()};
+document.addEventListener('click',e=>{const {dm,dw,dp}=e.target.dataset;
+ if(dp){if(db.workers.some(w=>w.project===dp)||db.moves.some(m=>m.project===dp))return alert('لا يمكن حذف مشروع مرتبط بعمال أو حركات.');
+  if(confirm('حذف المشروع؟')){db.projects=db.projects.filter(p=>p.id!==dp);save();render()}}
+ if(dm&&confirm('حذف هذه الحركة؟')){db.moves=db.moves.filter(m=>m.id!==dm);save();render()}
+ if(dw){if(db.moves.some(m=>m.worker===dw))return alert('لا يمكن حذف عامل له حركات. احذف حركاته أولاً.');
+  if(confirm('حذف العامل؟')){db.workers=db.workers.filter(w=>w.id!==dw);save();render()}}});
+['fProject','fWorker','fFrom','fTo'].forEach(i=>$(i).onchange=render);
+
+function buildReport(){
+ const id=$('fWorker').value,list=filtered(),t=totals(list),o=opening();
+ const f=$('fFrom').value,to=$('fTo').value,pid=$('fProject').value;
+ $('report').innerHTML=`<h1>${esc(db.company)}</h1>
+ <h2>${id?'كشف حساب العامل: '+esc(worker(id).name):'تقرير دفعات العمال'}</h2>
+ ${pid?'<h3>المشروع: '+esc(project(pid).name)+'</h3>':''}
+ <p>${db.noDate&&!f&&!to?'':`الفترة: ${f?'من '+f:'من البداية'} ${to?'إلى '+to:'حتى الآن'} — `}تاريخ الإصدار: ${today()}</p>
+ <table><tbody><tr><th>رصيد سابق</th><th>مستحقات الفترة</th><th>مدفوعات الفترة</th><th>المتبقي</th></tr>
+ <tr><td>${money(o)}</td><td>${money(t.due)}</td><td>${money(t.paid)}</td><td>${money(o+t.bal)}</td></tr></tbody></table>
+ ${id?'':'<h3>أرصدة العمال حتى نهاية الفترة</h3>'+balancesTable(db.workers.filter(w=>!pid||w.project===pid||db.moves.some(m=>m.worker===w.id&&m.project===pid)),false)}
+ <h3>تفاصيل الحركات</h3>${movesTable(list,false)}
+ ${list.some(m=>!m.date)||db.moves.some(m=>!m.date&&(!id||m.worker===id))?'<p>القيود بدون تاريخ تعتبر سابقة لأي فترة، وتدخل في الرصيد السابق عند تحديد «من تاريخ».</p>':''}
+ <p>القيمة السالبة في المتبقي تعني سلفة على العامل.</p>
+ <div class="sign"><span>المحاسب: ..................</span><span>${id?'توقيع العامل':'المدير'}: ..................</span></div>`}
+window.addEventListener('beforeprint',buildReport);
+$('pdf').onclick=()=>{buildReport();window.print()};
+
+$('backup').onclick=()=>{const a=document.createElement('a');
+ a.href=URL.createObjectURL(new Blob([JSON.stringify(db)],{type:'application/json'}));
+ a.download='worker-payments-'+today()+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)};
+$('restore').onchange=async e=>{const file=e.target.files[0];if(!file)return;
+ try{const d=JSON.parse(await file.text());
+  if(!Array.isArray(d.workers)||!Array.isArray(d.moves)||!d.moves.every(m=>Number.isInteger(m.amount)&&typeof m.date==='string'))throw 0;
+  if(confirm('سيتم استبدال البيانات الحالية. متابعة؟')){db=d;db.projects=db.projects||[];save();syncDate();render()}
+ }catch(x){alert('ملف النسخة غير صالح')}
+ e.target.value=''};
+
+$('tForm').date.value=today();
+function syncDate(){const i=$('tForm').date,off=!!db.noDate;$('noDate').checked=off;i.disabled=off;i.parentElement.style.display=off?'none':'';i.value=off?'':i.value||today()}
+$('noDate').onchange=e=>{db.noDate=e.target.checked;save();syncDate();render()};
+syncDate();
+render();
+</script>
+</body>
+</html>
