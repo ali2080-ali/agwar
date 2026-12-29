@@ -1,0 +1,39 @@
+{
+  "name": "bunyan-libya",
+  "version": "1.1.0",
+  "description": "نظام بنيان ليبيا - نظام إدارة شركات المقاولات (بالدينار الليبي)",
+  "main": "electron/main.js",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "electron:dev": "concurrently -k \"vite\" \"wait-on http://localhost:5173 && electron .\"",
+    "electron:build": "vite build && electron-builder",
+    "start": "electron ."
+  },
+  "keywords": ["erp", "construction", "libya", "bunyan", "مقاولات"],
+  "author": "Ali Shalatah",
+  "license": "MIT",
+  "dependencies": {
+    "better-sqlite3": "^11.7.0",
+    "react": "^18.3.1",
+    "react-dom": "^18.3.1",
+    "react-router-dom": "^6.28.0",
+    "uuid": "^11.0.3"
+  },
+  "devDependencies": {
+    "@vitejs/plugin-react": "^4.3.4",
+    "concurrently": "^9.1.0",
+    "cross-env": "^7.0.3",
+    "electron": "^33.2.0",
+    "electron-builder": "^25.1.8",
+    "vite": "^5.4.11",
+    "wait-on": "^8.0.1"
+  },
+  "build": {
+    "appId": "ly.bunyan.erp",
+    "productName": "بنيان ليبيا",
+    "directories": { "output": "dist-electron" },
+    "files": ["dist/**/*", "electron/**/*"]
+  }
+}
